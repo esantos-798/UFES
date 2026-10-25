@@ -1,165 +1,170 @@
 """
 ==============================================================================
-PROJETO - Identificação de Sistemas | UFES 2026
-Tema: Predição de Atraso e Detecção de Falhas em Redes 5G/OTN
+PROJETO - Identificacao de Sistemas | UFES 2026
+Tema: Predicao de Atraso e Deteccao de Falhas em Redes 5G/OTN
 
-SCRIPT 1 de 3: Simulação da Fila de Rede (Geração de Dados)
+SCRIPT 1 de 3: Simulacao da planta (geracao de dados)
 ==============================================================================
 
-CONTEXTO:
-    Simulamos um nó de transporte (OTN) no enlace Fronthaul de uma rede 5G.
-    Pacotes de serviços URLLC e eMBB chegam ao nó e formam uma fila.
-    O atraso de enfileiramento (Queueing Delay) é nossa variável de interesse.
+PAPEL DESTE SCRIPT
+    Aqui construimos a "planta" que, para os Scripts 2 e 3, e uma CAIXA PRETA.
+    Os Scripts 2 e 3 so enxergam duas series medidas:
 
-    A "FALHA" acontece em t=INSTANTE_FALHA segundos: a capacidade do enlace
-    cai abruptamente (simula degradação física do link óptico OTN), fazendo
-    a fila crescer e o atraso disparar.
+        u[k] = taxa media de trafego no intervalo k   [Gbps]   (ENTRADA)
+        y[k] = atraso medio de enfileiramento em k    [ms]     (SAIDA)
 
-ENTRADAS E SAÍDAS DO SISTEMA (para Identificação de Sistemas):
-    u[k] = taxa de chegada de tráfego no instante k  [Mbps]  -> ENTRADA
-    y[k] = atraso de enfileiramento no instante k    [ms]    -> SAÍDA
+    Nada do que esta dentro da planta (capacidade, buffer, regra da fila)
+    e usado na identificacao. As colunas 'ref_*' do CSV existem apenas para
+    plotar/avaliar (ex.: instante real da falha) e NUNCA entram nos modelos.
 
-DEPENDÊNCIAS:
-    pip install numpy matplotlib pandas
+O QUE MUDOU EM RELACAO A VERSAO ANTERIOR
+    1. Fila fluida simulada em passo fino (DT = 1 ms) e observada por
+       "polling" mais lento (TS = 100 ms), como numa gerencia real
+       (contadores de bytes e ocupacao media de fila por intervalo).
+    2. Regime de operacao INFORMATIVO: utilizacao ~0,85 no estado normal.
+       Antes, y ficava ~0 por 30 s e nao havia informacao para identificar.
+    3. Trafego com componente lenta (variacao de carga, correlacionada)
+       + microrajadas rapidas (e o que forma a fila em escala de ms).
+    4. Falha = perda de capacidade (degrau ou rampa); a utilizacao sobe
+       para ~0,94 e o atraso medio se aproxima/ultrapassa o SLA de 1 ms.
+    5. Alem do arquivo com falha, gera um arquivo SAUDAVEL (sem falha, outra
+       semente) para medir taxa de falso alarme no Script 3.
+
+DEPENDENCIAS:  pip install numpy matplotlib pandas
 ==============================================================================
 """
 
 import numpy as np
-import matplotlib.pyplot as plt
 import pandas as pd
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
 
 # =============================================================================
-# PARÂMETROS DA SIMULAÇÃO (Você pode alterar esses valores para experimentar)
+# PARAMETROS (altere para experimentar)
 # =============================================================================
 
 # --- Tempo ---
-TS          = 0.01          # Período de amostragem: 10 ms (polling da gerência)
-T_TOTAL     = 60.0          # Duração total da simulação: 60 segundos
-INSTANTE_FALHA = 30.0       # Instante em que ocorre a falha no enlace OTN [s]
+TS          = 0.1       # Periodo de polling da gerencia [s]
+DT          = 0.001     # Passo interno da planta [s] (mais fino que TS)
+T_TOTAL     = 300.0     # Duracao total [s]
+T_FALHA     = 150.0     # Instante da falha [s]
+TIPO_FALHA  = 'degrau'  # 'degrau' ou 'rampa'
+T_RAMPA     = 30.0      # Duracao da rampa de degradacao [s] (se 'rampa')
 
-# --- Rede OTN (o nosso "sistema") ---
-C_NORMAL    = 10.0          # Capacidade do enlace em operação normal   [Gbps]
-C_FALHA     = 3.0           # Capacidade do enlace após a falha         [Gbps]
+# --- Planta (escondida do identificador) ---
+C_NORMAL    = 10.0      # Capacidade normal   [Gbps]
+C_FALHA     = 9.0       # Capacidade pos-falha [Gbps]
 
-# --- Tráfego 5G (entrada u[k]) ---
-TRAFEGO_MEDIO  = 6.0        # Taxa média de tráfego chegando             [Gbps]
-TRAFEGO_STD    = 1.5        # Desvio padrão (rafadas/variações normais)  [Gbps]
+# --- Trafego ---
+TRAF_MEDIO  = 8.2       # Taxa media [Gbps]  (utilizacao normal ~ 0,82)
+SIGMA_LENTO = 0.25      # Desvio da componente lenta (carga) [Gbps]
+TAU_LENTO   = 2.0       # Correlacao temporal da componente lenta [s]
+SIGMA_RAPIDO = 3.0      # Microrajadas por passo DT [Gbps]
 
-# --- Ruído de Medição ---
-# Simula imprecisões na leitura via NETCONF / gerência da rede
-RUIDO_STD   = 0.05          # Desvio padrão do ruído de medição          [ms]
+# --- Medicao ---
+RUIDO_Y_STD = 0.01      # Ruido de medicao do atraso [ms]
+RUIDO_U_STD = 0.02      # Ruido de medicao da taxa   [Gbps]
 
-# --- Semente aleatória (garante reprodutibilidade dos resultados) ---
-SEMENTE     = 42
-np.random.seed(SEMENTE)
+SEMENTE_FALHA    = 42
+SEMENTE_SAUDAVEL = 7
 
-# =============================================================================
-# GERAÇÃO DO VETOR DE TEMPO E TRÁFEGO (Entrada u[k])
-# =============================================================================
-
-t = np.arange(0, T_TOTAL, TS)   # Vetor de tempo discreto
-N = len(t)                        # Número total de amostras
-
-# Tráfego chegando: processo aleatório Gaussiano (simula variações reais do 5G)
-# Limitamos entre 0 e 1.2 * C_NORMAL para não gerar valores absurdos
-u = np.random.normal(TRAFEGO_MEDIO, TRAFEGO_STD, N)
-u = np.clip(u, 0, 1.2 * C_NORMAL)
 
 # =============================================================================
-# SIMULAÇÃO DA FILA (Modelo de Fila Discreta - D/D/1 Simplificada)
-# =============================================================================
-# Ideia: O buffer acumula tráfego que não consegue ser transmitido.
-#        A cada instante k, se u[k] > C, o excesso vai para o buffer.
-#        O atraso é proporcional ao tamanho do buffer dividido pela capacidade.
-#
-# Isso traduz diretamente nossa equação ARX:
-#   y[k] = a1 * y[k-1] + b1 * u[k-1] + e[k]
-#
-# onde a1 captura a "memória" da fila (quanto do buffer anterior persiste)
-# e b1 captura o quanto o tráfego atual impacta no atraso.
-
-# Vetor de capacidade (muda no instante da falha)
-C = np.where(t < INSTANTE_FALHA, C_NORMAL, C_FALHA)
-
-# Simulação iterativa da fila
-buffer     = np.zeros(N)    # Tamanho do buffer em cada instante [Gb acumulado]
-y_ideal    = np.zeros(N)    # Atraso sem ruído de medição        [ms]
-
-FATOR_MEMORIA = 0.85        # Quanto do buffer persiste ao próximo instante
-                            # (modela o esvaziamento gradual da fila)
-
-for k in range(1, N):
-    excesso      = max(0, u[k] - C[k])        # Tráfego que não coube no enlace
-    buffer[k]    = FATOR_MEMORIA * buffer[k-1] + excesso * TS
-    buffer[k]    = max(0, buffer[k])           # Buffer não pode ser negativo
-    y_ideal[k]   = (buffer[k] / C[k]) * 1000  # Converte para milissegundos [ms]
-
-# Adiciona ruído de medição (imprecisão da gerência NETCONF)
-ruido   = np.random.normal(0, RUIDO_STD, N)
-y       = np.abs(y_ideal + ruido)             # Atraso observado [ms] (sempre >= 0)
-
-# =============================================================================
-# SALVAR OS DADOS EM CSV (serão lidos pelo Script 2)
+# SIMULADOR
 # =============================================================================
 
-df = pd.DataFrame({
-    'k':            np.arange(N),      # Índice da amostra
-    'tempo_s':      t,                 # Tempo em segundos
-    'trafego_u':    u,                 # Entrada:  tráfego chegando [Gbps]
-    'capacidade_C': C,                 # Capacidade do enlace [Gbps] (referência)
-    'atraso_y':     y,                 # Saída: atraso medido [ms]
-    'atraso_ideal': y_ideal            # Atraso sem ruído (só para comparação)
-})
+def simular(semente, com_falha=True):
+    rng = np.random.default_rng(semente)
+    sub = int(round(TS / DT))                  # passos finos por polling
+    K = int(round(T_TOTAL / TS))               # numero de amostras
+    n_fino = K * sub
+    t_fino = np.arange(n_fino) * DT
 
-df.to_csv('dados_simulacao.csv', index=False)
-print("[OK] Arquivo 'dados_simulacao.csv' salvo com sucesso!")
-print(f"   Total de amostras: {N}")
-print(f"   Duracao: {T_TOTAL}s | Ts: {TS*1000:.0f}ms")
-print(f"   Falha simulada em: t = {INSTANTE_FALHA}s")
-print(f"   Capacidade: {C_NORMAL} Gbps -> {C_FALHA} Gbps apos a falha")
+    # Capacidade (planta escondida)
+    C = np.full(n_fino, C_NORMAL)
+    if com_falha:
+        if TIPO_FALHA == 'degrau':
+            C[t_fino >= T_FALHA] = C_FALHA
+        else:
+            frac = np.clip((t_fino - T_FALHA) / T_RAMPA, 0, 1)
+            C = C_NORMAL + (C_FALHA - C_NORMAL) * frac
 
-# =============================================================================
-# GRÁFICOS
-# =============================================================================
+    # Trafego: AR(1) lento + ruido branco rapido
+    phi = np.exp(-DT / TAU_LENTO)
+    inov = rng.normal(0, SIGMA_LENTO * np.sqrt(1 - phi**2), n_fino)
+    lento = np.zeros(n_fino)
+    for n in range(1, n_fino):
+        lento[n] = phi * lento[n - 1] + inov[n]
+    u_fino = TRAF_MEDIO + lento + rng.normal(0, SIGMA_RAPIDO, n_fino)
+    u_fino = np.maximum(u_fino, 0.0)
 
-fig, axes = plt.subplots(3, 1, figsize=(12, 9), sharex=True)
-fig.suptitle('Script 1: Simulação da Fila de Rede 5G/OTN\n'
-             '(Dados para Identificação de Sistemas)', fontsize=13, fontweight='bold')
+    # Fila fluida: b[n+1] = max(0, b[n] + (u - C) * DT);  atraso = b / C
+    b = np.zeros(n_fino)
+    for n in range(1, n_fino):
+        b[n] = max(0.0, b[n - 1] + (u_fino[n] - C[n]) * DT)
+    atraso_fino = b / C * 1000.0               # [ms]
 
-# --- Gráfico 1: Tráfego de Entrada u[k] ---
-ax1 = axes[0]
-ax1.plot(t, u, color='steelblue', linewidth=0.8, alpha=0.8, label='Tráfego u[k] [Gbps]')
-ax1.axhline(C_NORMAL, color='green',  linestyle='--', linewidth=1.2, label=f'Capacidade Normal ({C_NORMAL} Gbps)')
-ax1.axhline(C_FALHA,  color='orange', linestyle='--', linewidth=1.2, label=f'Capacidade Pós-Falha ({C_FALHA} Gbps)')
-ax1.axvline(INSTANTE_FALHA, color='red', linestyle=':', linewidth=1.5)
-ax1.set_ylabel('Tráfego [Gbps]')
-ax1.legend(loc='upper right', fontsize=8)
-ax1.grid(True, alpha=0.4)
+    # Observacao pela gerencia: medias por intervalo de polling
+    u_med = u_fino.reshape(K, sub).mean(axis=1)
+    y_med = atraso_fino.reshape(K, sub).mean(axis=1)
+    c_ref = C.reshape(K, sub).mean(axis=1)
 
-# --- Gráfico 2: Atraso de Fila y[k] ---
-ax2 = axes[1]
-ax2.plot(t, y_ideal, color='green', linewidth=1.2, alpha=0.7, label='Atraso ideal (sem ruído)')
-ax2.plot(t, y,       color='steelblue', linewidth=0.7, alpha=0.7, label='Atraso medido y[k] (com ruído) [ms]')
-ax2.axhline(1.0, color='red', linestyle='--', linewidth=1.5, label='Limite URLLC = 1 ms')
-ax2.axvline(INSTANTE_FALHA, color='red', linestyle=':', linewidth=1.5, label='Falha no enlace OTN')
-ax2.set_ylabel('Atraso [ms]')
-ax2.legend(loc='upper left', fontsize=8)
-ax2.grid(True, alpha=0.4)
+    u_obs = u_med + rng.normal(0, RUIDO_U_STD, K)
+    y_obs = y_med + rng.normal(0, RUIDO_Y_STD, K)
 
-# --- Gráfico 3: Buffer acumulado ---
-ax3 = axes[2]
-ax3.fill_between(t, buffer, color='salmon', alpha=0.6, label='Buffer acumulado [Gb]')
-ax3.axvline(INSTANTE_FALHA, color='red', linestyle=':', linewidth=1.5)
-ax3.set_ylabel('Buffer [Gb]')
-ax3.set_xlabel('Tempo [s]')
-ax3.legend(loc='upper left', fontsize=8)
-ax3.grid(True, alpha=0.4)
+    t = (np.arange(K) + 1) * TS                # amostra k cobre ((k-1)TS, kTS]
+    return pd.DataFrame({
+        'k': np.arange(K),
+        'tempo_s': t,
+        'trafego_u': u_obs,          # ENTRADA medida
+        'atraso_y': y_obs,           # SAIDA medida
+        'ref_capacidade_C': c_ref,   # so para avaliacao/plot
+        'ref_atraso_sem_ruido': y_med
+    })
 
-# Marca o instante da falha em todos os gráficos
-for ax in axes:
-    ax.axvspan(INSTANTE_FALHA, T_TOTAL, alpha=0.05, color='red')
 
-plt.tight_layout()
-plt.savefig('grafico_simulacao.png', dpi=150, bbox_inches='tight')
-plt.show()
-print("[OK] Grafico salvo em 'grafico_simulacao.png'")
+if __name__ == '__main__':
+    df_falha = simular(SEMENTE_FALHA, com_falha=True)
+    df_saudavel = simular(SEMENTE_SAUDAVEL, com_falha=False)
+    df_falha.to_csv('dados_simulacao.csv', index=False)
+    df_saudavel.to_csv('dados_saudavel.csv', index=False)
+
+    t = df_falha['tempo_s'].values
+    pre = t <= T_FALHA
+    print("[OK] 'dados_simulacao.csv' (com falha) e 'dados_saudavel.csv' salvos.")
+    print(f"   Amostras: {len(df_falha)} | Ts = {TS*1000:.0f} ms | "
+          f"duracao = {T_TOTAL:.0f} s | falha ({TIPO_FALHA}) em t = {T_FALHA:.0f} s")
+    print(f"   Utilizacao media: normal ~ {TRAF_MEDIO/C_NORMAL:.2f} | "
+          f"pos-falha ~ {TRAF_MEDIO/C_FALHA:.2f}")
+    print(f"   Atraso medio y: antes = {df_falha['atraso_y'][pre].mean():.3f} ms "
+          f"| depois = {df_falha['atraso_y'][~pre].mean():.3f} ms (SLA = 1 ms)")
+
+    # --- Graficos ---
+    fig, ax = plt.subplots(3, 1, figsize=(12, 9), sharex=True)
+    fig.suptitle('Script 1: Dados da planta (caixa-preta) - Rede 5G/OTN',
+                 fontsize=13, fontweight='bold')
+    ax[0].plot(t, df_falha['trafego_u'], color='steelblue', lw=0.6)
+    ax[0].plot(t, df_falha['ref_capacidade_C'], color='green', ls='--', lw=1.2,
+               label='Capacidade (ref., escondida da identificacao)')
+    ax[0].set_ylabel('Trafego u[k] [Gbps]')
+    ax[0].legend(loc='lower left', fontsize=8)
+    ax[1].plot(t, df_falha['atraso_y'], color='steelblue', lw=0.6,
+               label='Atraso medido y[k]')
+    ax[1].axhline(1.0, color='red', ls='--', lw=1.3, label='SLA URLLC = 1 ms')
+    ax[1].set_ylabel('Atraso y[k] [ms]')
+    ax[1].legend(loc='upper left', fontsize=8)
+    ax[2].plot(df_saudavel['tempo_s'], df_saudavel['atraso_y'], color='gray',
+               lw=0.6, label='Rodada saudavel (sem falha, outra semente)')
+    ax[2].axhline(1.0, color='red', ls='--', lw=1.3)
+    ax[2].set_ylabel('Atraso y[k] [ms]')
+    ax[2].set_xlabel('Tempo [s]')
+    ax[2].legend(loc='upper left', fontsize=8)
+    for a in ax:
+        a.axvline(T_FALHA, color='red', ls=':', lw=1.5)
+        a.grid(True, alpha=0.4)
+    ax[0].axvspan(T_FALHA, T_TOTAL, alpha=0.05, color='red')
+    ax[1].axvspan(T_FALHA, T_TOTAL, alpha=0.05, color='red')
+    plt.tight_layout()
+    plt.savefig('grafico_simulacao.png', dpi=150, bbox_inches='tight')
+    print("[OK] Grafico salvo em 'grafico_simulacao.png'")
