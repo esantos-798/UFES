@@ -17,6 +17,10 @@ ABORDAGEM
 
     ETAPAS
       A. Pre-processamento: remove a media (calculada so na janela de estimacao).
+      A2. Identificacao NAO PARAMETRICA (ementa 1.6, 2.10, 2.11, 2.12):
+         resposta ao impulso (correlacao e Wiener-Hopf/FIR por MQ), resposta
+         ao degrau, resposta em frequencia (espectros) e persistencia de
+         excitacao. Serve de referencia para escolher e conferir o ARX.
       B. ARX por minimos quadrados em lote para varias ordens (na, nb, nk);
          comparacao por AIC/FPE e por ajuste na validacao; escolhe o modelo
          mais simples dentro de 2 unidades do menor AIC.       [bloco OPCIONAL]
@@ -28,9 +32,12 @@ ABORDAGEM
     Blocos marcados OPCIONAL podem ser desligados nas flags abaixo, caso a
     ementa da disciplina nao cubra esses pontos.
 
-MODELO ARX:   y[k] = a1*y[k-1] + ... + a_na*y[k-na]
-                   + b1*u[k-nk] + ... + b_nb*u[k-nk-nb+1] + e[k]
-    forma vetorial:  y[k] = phi[k]' * theta + e[k]
+MODELO ARX (convencao das aulas, A(q)y = B(q)u + e, com A = 1 + a1 q^-1 + ...):
+        y[k] = -a1*y[k-1] - ... - a_na*y[k-na]
+               + b1*u[k-nk] + ... + b_nb*u[k-nk-nb+1] + e[k]
+    forma vetorial:  y[k] = psi[k]' * theta + e[k],
+        psi[k] = [-y(k-1) ... -y(k-na)  u(k-nk) ... u(k-nk-nb+1)]',  theta = [a1.. b1..]'
+    ATENCAO: nos exemplos do Aguirre (Aulas 3 e 5) usa-se +a; aqui a_i(aula 1) = -a_i(Aguirre).
 
 RLS COM FATOR DE ESQUECIMENTO:
     K[k]     = P[k-1] phi / (lambda + phi' P[k-1] phi)
@@ -42,6 +49,9 @@ RLS COM FATOR DE ESQUECIMENTO:
 """
 
 import json
+import sys, os
+TS_MS = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get('TS_MS', 100))   # periodo de polling [ms]
+SUF = f'_Ts{TS_MS}ms'     # sufixo dos arquivos do cenario
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -60,6 +70,8 @@ ORDEM_MAX        = 3       # maior na, nb testado
 NK_LISTA         = [0, 1]  # atrasos de entrada testados
 ORDEM_FIXA       = (1, 1, 0)   # (na, nb, nk) usada se SELECIONAR_ORDEM = False
 VALIDAR_RESIDUO  = True    # [OPCIONAL] testes de brancura e correlacao cruzada
+NAO_PARAMETRICA  = True    # [Ementa 1.6, 2.10-2.12] resposta ao impulso/degrau/frequencia
+M_LAGS_IMP       = 40      # defasagens (amostras) da resposta ao impulso
 
 LAMBDAS   = [0.95, 0.98, 0.995]   # fatores de esquecimento comparados
 LAMBDA_REF = 0.98                 # usado nas colunas salvas
@@ -74,7 +86,7 @@ def regressores(y, u, na, nb, nk):
     N = len(y)
     cols = []
     for i in range(1, na + 1):
-        cols.append(y[k0 - i:N - i])
+        cols.append(-y[k0 - i:N - i])        # convencao do professor: psi = [-y(k-1) ... u(k-nk) ...]
     for j in range(nb):
         cols.append(u[k0 - nk - j:N - nk - j])
     Phi = np.column_stack(cols)
@@ -99,7 +111,7 @@ def simulacao_livre(theta, na, nb, nk, y, u, k0):
     for k in range(k0, len(y)):
         v = 0.0
         for i in range(1, na + 1):
-            v += theta[i - 1] * ys[k - i]
+            v -= theta[i - 1] * ys[k - i]
         for j in range(nb):
             v += theta[na + j] * u[k - nk - j]
         ys[k] = v
@@ -115,7 +127,7 @@ def rls(y, u, na, nb, nk, lam, theta0=None, p0=1.5, traco_max=3.0):
     hist_theta = np.full((N, p), np.nan)
     y_pred = np.full(N, np.nan)
     for k in range(k0, N):
-        phi = np.array([y[k - i] for i in range(1, na + 1)] +
+        phi = np.array([-y[k - i] for i in range(1, na + 1)] +
                        [u[k - nk - j] for j in range(nb)])
         y_pred[k] = phi @ theta
         r = y[k] - y_pred[k]
@@ -155,7 +167,7 @@ def corr_cruzada(e, u, max_lag):
 # =============================================================================
 # A. DADOS E PRE-PROCESSAMENTO
 # =============================================================================
-df = pd.read_csv('dados_simulacao.csv')
+df = pd.read_csv(f'dados_simulacao{SUF}.csv')
 t = df['tempo_s'].values
 u_raw = df['trafego_u'].values
 y_raw = df['atraso_y'].values
@@ -265,6 +277,96 @@ if VALIDAR_RESIDUO:
           " lag < 0: entrada futura, esperado se u e autocorrelacionada)")
 
 # =============================================================================
+# C2. IDENTIFICACAO NAO PARAMETRICA (ementa 1.6, 2.10, 2.11, 2.12)
+# =============================================================================
+if NAO_PARAMETRICA:
+    from scipy.signal import csd, welch, coherence
+    M = M_LAGS_IMP
+    Ne_ = len(ue)
+    # (a) Correlacao: g_raw(tau) = Ryu(tau) / Ruu(0)   (exato so se u for branco)
+    def xcov(a, b, tau):
+        return np.sum(a[:Ne_ - tau] * b[tau:]) / Ne_
+    g_raw = np.array([xcov(ue, ye, tau) for tau in range(M + 1)]) / xcov(ue, ue, 0)
+    # (b) Wiener-Hopf: Ruu g = Ryu, equivalente a FIR por MQ (u colorido)
+    Phi_f = np.column_stack([ue[M - j:Ne_ - j] for j in range(M + 1)])
+    Y_f = ye[M:]
+    g_fir, *_ = np.linalg.lstsq(Phi_f, Y_f, rcond=None)
+    s2_f = np.mean((Y_f - Phi_f @ g_fir) ** 2)
+    cov_g = s2_f * np.linalg.inv(Phi_f.T @ Phi_f)
+    ic_g = 1.96 * np.sqrt(np.diag(cov_g))
+    # (c) Persistencia de excitacao (2.10): condicionamento da matriz de regressores
+    n_par = na + nb
+    ev = np.linalg.eigvalsh(Phi_f[:, :n_par].T @ Phi_f[:, :n_par] / len(Y_f))
+    ev_full = np.linalg.eigvalsh(Phi_f.T @ Phi_f / len(Y_f))
+    # (d) resposta ao impulso/degrau implicita no ARX escolhido
+    def imp_arx(theta, na, nb, nk, M):
+        g = np.zeros(M + 1)
+        for k in range(M + 1):
+            v = 0.0
+            for i in range(1, na + 1):
+                if k - i >= 0:
+                    v -= theta[i - 1] * g[k - i]
+            for j in range(nb):
+                if k - nk - j == 0:
+                    v += theta[na + j]
+            g[k] = v
+        return g
+    g_arx = imp_arx(theta_lote, na, nb, nk, M)
+    tau = np.arange(M + 1) * TS
+    # (e) resposta em frequencia (espectros cruzado/auto) x ARX
+    fs = 1.0 / TS
+    nper = 256
+    f, Puu = welch(ue, fs=fs, nperseg=nper)
+    _, Pxy = csd(ue, ye, fs=fs, nperseg=nper)
+    _, coh = coherence(ue, ye, fs=fs, nperseg=nper)
+    H_np = np.abs(Pxy / Puu)
+    zinv = np.exp(-1j * 2 * np.pi * f / fs)
+    A_z = 1 + sum(theta_lote[i - 1] * zinv ** i for i in range(1, na + 1))
+    B_z = sum(theta_lote[na + j] * zinv ** (nk + j) for j in range(nb))
+    H_arx = np.abs(B_z / A_z)
+    ganho_dc_fir = np.sum(g_fir)
+    ganho_dc_arx = np.sum(g_arx)
+    n_sig = int(np.sum(np.abs(g_fir) > ic_g))
+    print("\nIdentificacao nao parametrica (janela de estimacao):")
+    print(f"   Resposta ao impulso (FIR por MQ, {M+1} lags): "
+          f"g(0) = {g_fir[0]:.4f} ms/Gbps | {n_sig} de {M+1} coeficientes fora do IC 95%")
+    print(f"   ARX({na},{nb},{nk}) implica g(0) = {g_arx[0]:.4f} ms/Gbps | "
+          f"ganho estatico: FIR = {ganho_dc_fir:.4f} | ARX = {ganho_dc_arx:.4f} ms/Gbps")
+    print(f"   Correlacao simples (exata so p/ entrada branca): g_raw(0) = {g_raw[0]:.4f}")
+    print(f"   Persistencia de excitacao: autovalores de Phi'Phi/N (ordem {n_par}) = "
+          f"{np.array2string(ev, precision=3)} | cond (ordem {M+1}) = "
+          f"{ev_full.max()/ev_full.min():.1e}")
+    print(f"   Coerencia u-y media (0-1 Hz) = {np.mean(coh[f <= 1.0]):.2f}")
+
+    fig2, bx = plt.subplots(3, 1, figsize=(12, 11))
+    fig2.suptitle('Script 2 (A2): Identificacao nao parametrica x ARX', fontsize=13,
+                  fontweight='bold')
+    bx[0].stem(tau, g_raw, linefmt='lightgray', markerfmt='.', basefmt=' ',
+               label='correlacao Ryu/Ruu (entrada colorida: so referencia)')
+    bx[0].plot(tau, g_fir, 'o-', color='tab:blue', ms=3, label='FIR por MQ (Wiener-Hopf)')
+    bx[0].fill_between(tau, g_fir - ic_g, g_fir + ic_g, color='tab:blue', alpha=0.2,
+                       label='IC 95%')
+    bx[0].plot(tau, g_arx, 's--', color='tab:red', ms=4, label=f'ARX({na},{nb},{nk})')
+    bx[0].axhline(0, color='k', lw=0.6)
+    bx[0].set_title('Resposta ao impulso [ms por Gbps]'); bx[0].set_xlabel('Tempo [s]')
+    bx[0].legend(fontsize=8); bx[0].grid(True, alpha=0.4)
+    bx[1].plot(tau, np.cumsum(g_fir), color='tab:blue', label='FIR (degrau)')
+    bx[1].plot(tau, np.cumsum(g_arx), '--', color='tab:red', label='ARX (degrau)')
+    bx[1].set_title('Resposta ao degrau (soma acumulada da resposta ao impulso)')
+    bx[1].set_xlabel('Tempo [s]'); bx[1].legend(fontsize=8); bx[1].grid(True, alpha=0.4)
+    bx[2].semilogy(f, H_np, color='tab:blue', label='|Pyu/Puu| (Welch)')
+    bx[2].semilogy(f, H_arx, '--', color='tab:red', label='|H| do ARX')
+    bx[2].set_xlabel('Frequencia [Hz]'); bx[2].set_ylabel('|H|')
+    bxc = bx[2].twinx(); bxc.plot(f, coh, color='gray', lw=0.8, label='coerencia')
+    bxc.set_ylim(0, 1.05); bxc.set_ylabel('coerencia')
+    bx[2].set_title('Resposta em frequencia (espectral) x ARX'); bx[2].legend(fontsize=8, loc='lower left')
+    bx[2].grid(True, alpha=0.4, which='both')
+    plt.tight_layout(rect=[0, 0, 1, 0.98])
+    plt.savefig(f'grafico_nao_parametrico{SUF}.png', dpi=130, bbox_inches='tight')
+    plt.close(fig2)
+    print(f"[OK] Grafico salvo em 'grafico_nao_parametrico{SUF}.png'")
+
+# =============================================================================
 # D. RLS COM FATOR DE ESQUECIMENTO
 # =============================================================================
 resultados_rls = {}
@@ -296,7 +398,7 @@ modelo = dict(na=na, nb=nb, nk=nk, theta=[float(x) for x in theta_lote],
               u_media=float(u_med), y_media=float(y_med),
               sigma2_residuo=float(sigma2_val), sigma2_estimacao=float(sigma2_est),
               T_EST=T_EST, T_VAL=T_VAL, LAMBDA_REF=LAMBDA_REF, TS=float(TS))
-with open('modelo_arx.json', 'w') as f:
+with open(f'modelo_arx{SUF}.json', 'w') as f:
     json.dump(modelo, f, indent=2)
 
 out = df[['k', 'tempo_s', 'trafego_u', 'atraso_y']].copy()
@@ -304,8 +406,8 @@ for i, n_ in enumerate(nomes):
     out[f'{n_}_rls'] = th_ref[:, i]
 out['y_predito_rls'] = yp_ref + y_med
 out['residuo_modelo_fixo'] = res_all
-out.to_csv('dados_rls.csv', index=False)
-print("[OK] 'modelo_arx.json' e 'dados_rls.csv' salvos.")
+out.to_csv(f'dados_rls{SUF}.csv', index=False)
+print(f"[OK] 'modelo_arx{SUF}.json' e 'dados_rls{SUF}.csv' salvos.")
 
 # =============================================================================
 # GRAFICOS
@@ -361,5 +463,5 @@ if VALIDAR_RESIDUO:
 else:
     ax[3].axis('off')
 plt.tight_layout()
-plt.savefig('grafico_rls.png', dpi=150, bbox_inches='tight')
-print("[OK] Grafico salvo em 'grafico_rls.png'")
+plt.savefig(f'grafico_rls{SUF}.png', dpi=150, bbox_inches='tight')
+print(f"[OK] Grafico salvo em 'grafico_rls{SUF}.png'")

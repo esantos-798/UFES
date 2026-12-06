@@ -1,0 +1,299 @@
+OMNeT++ Discrete Event Simulation  (C) 1992-2022 Andras Varga, OpenSim Ltd.
+Version: 6.0.3, build: 240223-17fcae5ef3, edition: Academic Public License -- NOT FOR COMMERCIAL USE
+See the license for distribution terms and warranty disclaimer
+
+Setting up Cmdenv...
+
+Loading NED files from /home/eduardo/tese/paper-FGKCJ-2023/paper-FGKCJ-2023-OMNeT/simulations:  5
+Loading NED files from /home/eduardo/tese/paper-FGKCJ-2023/paper-FGKCJ-2023-OMNeT/src:  0
+Loading NED files from /home/eduardo/tese/paper-FGKCJ-2023/inet4.4/src:  1166
+
+Preparing for running configuration DelaySweep_sr_0, run #0...
+Scenario: $rep=0, $interval=1, $repetition=0
+Assigned runID=DelaySweep_sr_0-0-20261109-11:31:21-1387
+Setting up network "Menor"...
+Initializing...
+
+Running simulation...
+** Event #0   t=0   Elapsed: 2.8e-05s (0m 00s)  0% completed  (0% total)   ev/sec=0
+** Event #418048   t=1.014892349092   Elapsed: 2.00105s (0m 02s)  10% completed  (2% total)   ev/sec=208917
+** Event #847104   t=2.06007421574   Elapsed: 4.00139s (0m 04s)  20% completed  (4% total)   ev/sec=214492
+** Event #1295360   t=3.155   Elapsed: 6.00178s (0m 06s)  31% completed  (6% total)   ev/sec=224085
+** Event #1721600   t=4.192896651734   Elapsed: 8.002s (0m 08s)  41% completed  (8% total)   ev/sec=213096
+** Event #2084096   t=5.07592018909   Elapsed: 10.0032s (0m 10s)  50% completed  (10% total)   ev/sec=181135
+** Event #2442752   t=5.945   Elapsed: 12.0043s (0m 12s)  59% completed  (11% total)   ev/sec=179230
+** Event #2778880   t=6.763717155171   Elapsed: 14.0472s (0m 14s)  67% completed  (13% total)   ev/sec=164539
+** Event #3138048   t=7.638152363639   Elapsed: 16.0477s (0m 16s)  76% completed  (15% total)   ev/sec=179536
+** Event #3537664   t=8.611758   Elapsed: 18.048s (0m 18s)  86% completed  (17% total)   ev/sec=199779
+** Event #3905024   t=9.508   Elapsed: 20.0487s (0m 20s)  95% completed  (19% total)   ev/sec=183619
+** Event #4106987   t=10   Elapsed: 21.2353s (0m 21s)  100% completed  (20% total)   ev/sec=170200
+
+<!> Simulation time limit reached -- at t=10s, event #4106987
+
+Calling finish() at end of Run #0...
+
+Preparing for running configuration DelaySweep_sr_0, run #20...
+Scenario: $rep=1, $interval=1, $repetition=0
+Assigned runID=DelaySweep_sr_0-20-20261109-11:31:46-1387
+Setting up network "Menor"...
+Initializing...
+
+Running simulation...
+** Event #0   t=0   Elapsed: 4e-06s (0m 00s)  0% completed  (20% total)   ev/sec=0
+** Event #397568   t=0.967   Elapsed: 2.03125s (0m 02s)  9% completed  (21% total)   ev/sec=195727
+** Event #792064   t=1.925   Elapsed: 4.03182s (0m 04s)  19% completed  (23% total)   ev/sec=197191
+** Event #1175040   t=2.861   Elapsed: 6.03244s (0m 06s)  28% completed  (25% total)   ev/sec=191429
+** Event #1396992   t=3.402   Elapsed: 8.03501s (0m 08s)  34% completed  (26% total)   ev/sec=110834
+** Event #1589504   t=3.872323399315   Elapsed: 10.4337s (0m 10s)  38% completed  (27% total)   ev/sec=80255.9
+** Event #1876480   t=4.57   Elapsed: 12.4354s (0m 12s)  45% completed  (29% total)   ev/sec=143370
+** Event #2257408   t=5.497   Elapsed: 14.4357s (0m 14s)  54% completed  (30% total)   ev/sec=190433
+** Event #2646784   t=6.446064909095   Elapsed: 16.4359s (0m 16s)  64% completed  (32% total)   ev/sec=194666
+** Event #3025152   t=7.368   Elapsed: 18.4362s (0m 18s)  73% completed  (34% total)   ev/sec=189157
+** Event #3404032   t=8.289218356367   Elapsed: 20.4365s (0m 20s)  82% completed  (36% total)   ev/sec=189413
+** Event #3803392   t=9.262   Elapsed: 22.4378s (0m 22s)  92% completed  (38% total)   ev/sec=199548
+** Event #4105693   t=10   Elapsed: 24.0871s (0m 24s)  100% completed  (40% total)   ev/sec=183290
+
+<!> Simulation time limit reached -- at t=10s, event #4105693
+
+Calling finish() at end of Run #20...
+
+Preparing for running configuration DelaySweep_sr_0, run #40...
+Scenario: $rep=2, $interval=1, $repetition=0
+Assigned runID=DelaySweep_sr_0-40-20261109-11:32:13-1387
+Setting up network "Menor"...
+Initializing...
+
+Running simulation...
+** Event #0   t=0   Elapsed: 4e-06s (0m 00s)  0% completed  (40% total)   ev/sec=0
+** Event #397568   t=0.967   Elapsed: 2.10945s (0m 02s)  9% completed  (41% total)   ev/sec=188471
+** Event #794624   t=1.934   Elapsed: 4.12393s (0m 04s)  19% completed  (43% total)   ev/sec=197100
+** Event #1191168   t=2.898368930503   Elapsed: 6.18671s (0m 06s)  28% completed  (45% total)   ev/sec=192238
+** Event #1587712   t=3.862535163638   Elapsed: 8.277s (0m 08s)  38% completed  (47% total)   ev/sec=189708
+** Event #1985280   t=4.832236487278   Elapsed: 10.4651s (0m 10s)  48% completed  (49% total)   ev/sec=181695
+** Event #2381824   t=5.796018400002   Elapsed: 12.6576s (0m 12s)  57% completed  (51% total)   ev/sec=180862
+** Event #2778624   t=6.761723157921   Elapsed: 14.8261s (0m 14s)  67% completed  (53% total)   ev/sec=182988
+** Event #3174656   t=7.723764   Elapsed: 16.8832s (0m 16s)  77% completed  (55% total)   ev/sec=192522
+** Event #3571712   t=8.690392494553   Elapsed: 19.0223s (0m 19s)  86% completed  (57% total)   ev/sec=185611
+** Event #3928320   t=9.557   Elapsed: 21.0229s (0m 21s)  95% completed  (59% total)   ev/sec=178252
+** Event #4111256   t=10   Elapsed: 22.184s (0m 22s)  100% completed  (60% total)   ev/sec=157552
+
+<!> Simulation time limit reached -- at t=10s, event #4111256
+
+Calling finish() at end of Run #40...
+
+Preparing for running configuration DelaySweep_sr_0, run #60...
+Scenario: $rep=3, $interval=1, $repetition=0
+Assigned runID=DelaySweep_sr_0-60-20261109-11:32:36-1387
+Setting up network "Menor"...
+Initializing...
+
+Running simulation...
+** Event #0   t=0   Elapsed: 5e-06s (0m 00s)  0% completed  (60% total)   ev/sec=0
+** Event #362240   t=0.883   Elapsed: 2.00105s (0m 02s)  8% completed  (61% total)   ev/sec=181027
+** Event #648448   t=1.581   Elapsed: 4.0023s (0m 04s)  15% completed  (63% total)   ev/sec=143015
+** Event #970240   t=2.366798174546   Elapsed: 6.00346s (0m 06s)  23% completed  (64% total)   ev/sec=160802
+** Event #1303808   t=3.177464336557   Elapsed: 8.004s (0m 08s)  31% completed  (66% total)   ev/sec=166739
+** Event #1592064   t=3.879263163638   Elapsed: 10.0043s (0m 10s)  38% completed  (67% total)   ev/sec=144107
+** Event #1805056   t=4.398   Elapsed: 12.0071s (0m 12s)  43% completed  (68% total)   ev/sec=106348
+** Event #1986560   t=4.839467214545   Elapsed: 14.2421s (0m 14s)  48% completed  (69% total)   ev/sec=81208.9
+** Event #2165504   t=5.274953942571   Elapsed: 16.2451s (0m 16s)  52% completed  (70% total)   ev/sec=89340.3
+** Event #2334976   t=5.688   Elapsed: 18.2473s (0m 18s)  56% completed  (71% total)   ev/sec=84640.8
+** Event #2501376   t=6.093212297951   Elapsed: 20.2487s (0m 20s)  60% completed  (72% total)   ev/sec=83143.7
+** Event #2691840   t=6.558   Elapsed: 22.2506s (0m 22s)  65% completed  (73% total)   ev/sec=95140.9
+** Event #2918912   t=7.11144   Elapsed: 24.2551s (0m 24s)  71% completed  (74% total)   ev/sec=113279
+** Event #3224576   t=7.855   Elapsed: 26.2552s (0m 26s)  78% completed  (75% total)   ev/sec=152825
+** Event #3422208   t=8.336   Elapsed: 28.2592s (0m 28s)  83% completed  (76% total)   ev/sec=98620.9
+** Event #3471104   t=8.45572080651   Elapsed: 30.2642s (0m 30s)  84% completed  (76% total)   ev/sec=24386.5
+** Event #3580672   t=8.72298070283   Elapsed: 32.2649s (0m 32s)  87% completed  (77% total)   ev/sec=54766.4
+** Event #3800832   t=9.257852212575   Elapsed: 34.2649s (0m 34s)  92% completed  (78% total)   ev/sec=110075
+** Event #4032512   t=9.823   Elapsed: 36.2789s (0m 36s)  98% completed  (79% total)   ev/sec=115037
+** Event #4105281   t=10   Elapsed: 37.5805s (0m 37s)  100% completed  (80% total)   ev/sec=55906.9
+
+<!> Simulation time limit reached -- at t=10s, event #4105281
+
+Calling finish() at end of Run #60...
+
+Preparing for running configuration DelaySweep_sr_0, run #80...
+Scenario: $rep=4, $interval=1, $repetition=0
+Assigned runID=DelaySweep_sr_0-80-20261109-11:33:19-1387
+Setting up network "Menor"...
+Initializing...
+
+Running simulation...
+** Event #0   t=0   Elapsed: 5e-06s (0m 00s)  0% completed  (80% total)   ev/sec=0
+** Event #326144   t=0.79363439273   Elapsed: 2.00173s (0m 02s)  7% completed  (81% total)   ev/sec=162932
+** Event #605440   t=1.475   Elapsed: 4.00253s (0m 04s)  14% completed  (82% total)   ev/sec=139592
+** Event #794880   t=1.935739367275   Elapsed: 6.20673s (0m 06s)  19% completed  (83% total)   ev/sec=85945
+** Event #1064960   t=2.592   Elapsed: 8.21041s (0m 08s)  25% completed  (85% total)   ev/sec=134793
+** Event #1289472   t=3.137093501203   Elapsed: 10.2113s (0m 10s)  31% completed  (86% total)   ev/sec=112208
+** Event #1547008   t=3.763   Elapsed: 12.2129s (0m 12s)  37% completed  (87% total)   ev/sec=128664
+** Event #1779200   t=4.328   Elapsed: 14.2133s (0m 14s)  43% completed  (88% total)   ev/sec=116072
+** Event #1984512   t=4.828   Elapsed: 16.3051s (0m 16s)  48% completed  (89% total)   ev/sec=98148
+** Event #2219008   t=5.398146   Elapsed: 18.3062s (0m 18s)  53% completed  (90% total)   ev/sec=117188
+** Event #2480640   t=6.038   Elapsed: 20.3075s (0m 20s)  60% completed  (92% total)   ev/sec=130729
+** Event #2779392   t=6.765870433084   Elapsed: 22.543s (0m 22s)  67% completed  (93% total)   ev/sec=133639
+** Event #3040000   t=7.402   Elapsed: 24.5439s (0m 24s)  74% completed  (94% total)   ev/sec=130248
+** Event #3266048   t=7.952   Elapsed: 26.5439s (0m 26s)  79% completed  (95% total)   ev/sec=113024
+** Event #3553792   t=8.654   Elapsed: 28.545s (0m 28s)  86% completed  (97% total)   ev/sec=143792
+** Event #3835392   t=9.33829066183   Elapsed: 30.5452s (0m 30s)  93% completed  (98% total)   ev/sec=140788
+** Event #4068608   t=9.907950218184   Elapsed: 32.5457s (0m 32s)  99% completed  (99% total)   ev/sec=116576
+** Event #4106720   t=10   Elapsed: 32.7488s (0m 32s)  100% completed  (100% total)   ev/sec=187656
+
+<!> Simulation time limit reached -- at t=10s, event #4106720
+
+Calling finish() at end of Run #80...
+
+Run statistics: total 5, successful 5
+
+End.
+OMNeT++ Discrete Event Simulation  (C) 1992-2022 Andras Varga, OpenSim Ltd.
+Version: 6.0.3, build: 240223-17fcae5ef3, edition: Academic Public License -- NOT FOR COMMERCIAL USE
+See the license for distribution terms and warranty disclaimer
+
+Setting up Cmdenv...
+
+Loading NED files from /home/eduardo/tese/paper-FGKCJ-2023/paper-FGKCJ-2023-OMNeT/simulations:  5
+Loading NED files from /home/eduardo/tese/paper-FGKCJ-2023/paper-FGKCJ-2023-OMNeT/src:  0
+Loading NED files from /home/eduardo/tese/paper-FGKCJ-2023/inet4.4/src:  1166
+
+Preparing for running configuration DelaySweep_sr_1, run #0...
+Scenario: $rep=0, $interval=1, $repetition=0
+Assigned runID=DelaySweep_sr_1-0-20261109-11:33:55-1771
+Setting up network "Menor"...
+Initializing...
+
+Running simulation...
+** Event #0   t=0   Elapsed: 1.2e-05s (0m 00s)  0% completed  (0% total)   ev/sec=0
+** Event #306688   t=0.744271019999   Elapsed: 2.00146s (0m 02s)  7% completed  (1% total)   ev/sec=153234
+** Event #559872   t=1.359   Elapsed: 4.00257s (0m 04s)  13% completed  (2% total)   ev/sec=126521
+** Event #857600   t=2.086   Elapsed: 6.00435s (0m 06s)  20% completed  (4% total)   ev/sec=148732
+** Event #1132032   t=2.755   Elapsed: 8.00496s (0m 08s)  27% completed  (5% total)   ev/sec=137174
+** Event #1415680   t=3.447   Elapsed: 10.0092s (0m 10s)  34% completed  (6% total)   ev/sec=141523
+** Event #1606400   t=3.912   Elapsed: 12.0099s (0m 12s)  39% completed  (7% total)   ev/sec=95327.9
+** Event #1954560   t=4.760815133333   Elapsed: 14.0116s (0m 14s)  47% completed  (9% total)   ev/sec=173931
+** Event #2237440   t=5.448   Elapsed: 16.0127s (0m 16s)  54% completed  (10% total)   ev/sec=141366
+** Event #2513664   t=6.119   Elapsed: 18.0135s (0m 18s)  61% completed  (12% total)   ev/sec=138051
+** Event #2778880   t=6.763717155171   Elapsed: 20.04s (0m 20s)  67% completed  (13% total)   ev/sec=130878
+** Event #3136768   t=7.635   Elapsed: 22.0409s (0m 22s)  76% completed  (15% total)   ev/sec=178863
+** Event #3461888   t=8.426914846666   Elapsed: 24.0424s (0m 24s)  84% completed  (16% total)   ev/sec=162439
+** Event #3753472   t=9.138451819998   Elapsed: 26.0424s (0m 26s)  91% completed  (18% total)   ev/sec=145791
+** Event #4071424   t=9.913447013331   Elapsed: 28.0436s (0m 28s)  99% completed  (19% total)   ev/sec=158877
+** Event #4106987   t=10   Elapsed: 28.2666s (0m 28s)  100% completed  (20% total)   ev/sec=159479
+
+<!> Simulation time limit reached -- at t=10s, event #4106987
+
+Calling finish() at end of Run #0...
+
+Preparing for running configuration DelaySweep_sr_1, run #20...
+Scenario: $rep=1, $interval=1, $repetition=0
+Assigned runID=DelaySweep_sr_1-20-20261109-11:34:24-1771
+Setting up network "Menor"...
+Initializing...
+
+Running simulation...
+** Event #0   t=0   Elapsed: 1.6e-05s (0m 00s)  0% completed  (20% total)   ev/sec=0
+** Event #257280   t=0.626   Elapsed: 2.00072s (0m 02s)  6% completed  (21% total)   ev/sec=128595
+** Event #551680   t=1.34060451656   Elapsed: 4.00106s (0m 04s)  13% completed  (22% total)   ev/sec=147175
+** Event #793856   t=1.929616673331   Elapsed: 6.03389s (0m 06s)  19% completed  (23% total)   ev/sec=119132
+** Event #1132800   t=2.758   Elapsed: 8.04208s (0m 08s)  27% completed  (25% total)   ev/sec=168781
+** Event #1342464   t=3.268878428167   Elapsed: 10.0432s (0m 10s)  32% completed  (26% total)   ev/sec=104773
+** Event #1652480   t=4.025   Elapsed: 12.0445s (0m 12s)  40% completed  (28% total)   ev/sec=154905
+** Event #1961984   t=4.77745028   Elapsed: 14.0449s (0m 14s)  47% completed  (29% total)   ev/sec=154723
+** Event #2145792   t=5.225   Elapsed: 16.0454s (0m 16s)  52% completed  (30% total)   ev/sec=91881.2
+** Event #2383104   t=5.803383646664   Elapsed: 18.1518s (0m 18s)  58% completed  (31% total)   ev/sec=112661
+** Event #2740736   t=6.675887079999   Elapsed: 20.152s (0m 20s)  66% completed  (33% total)   ev/sec=178800
+** Event #3064576   t=7.463592   Elapsed: 22.1532s (0m 22s)  74% completed  (34% total)   ev/sec=161823
+** Event #3352320   t=8.163759646664   Elapsed: 24.1537s (0m 24s)  81% completed  (36% total)   ev/sec=143833
+** Event #3636480   t=8.854644782243   Elapsed: 26.1546s (0m 26s)  88% completed  (37% total)   ev/sec=142018
+** Event #3931392   t=9.574   Elapsed: 28.1555s (0m 28s)  95% completed  (39% total)   ev/sec=147393
+** Event #4105693   t=10   Elapsed: 29.5174s (0m 29s)  100% completed  (40% total)   ev/sec=127983
+
+<!> Simulation time limit reached -- at t=10s, event #4105693
+
+Calling finish() at end of Run #20...
+
+Preparing for running configuration DelaySweep_sr_1, run #40...
+Scenario: $rep=2, $interval=1, $repetition=0
+Assigned runID=DelaySweep_sr_1-40-20261109-11:34:57-1771
+Setting up network "Menor"...
+Initializing...
+
+Running simulation...
+** Event #0   t=0   Elapsed: 4e-06s (0m 00s)  0% completed  (40% total)   ev/sec=0
+** Event #372224   t=0.905486929916   Elapsed: 2.00027s (0m 02s)  9% completed  (41% total)   ev/sec=186088
+** Event #683264   t=1.662883490962   Elapsed: 4.00061s (0m 04s)  16% completed  (43% total)   ev/sec=155494
+** Event #893440   t=2.174   Elapsed: 6.00065s (0m 06s)  21% completed  (44% total)   ev/sec=105086
+** Event #1234688   t=3.005   Elapsed: 8.00087s (0m 08s)  30% completed  (46% total)   ev/sec=170605
+** Event #1544704   t=3.758   Elapsed: 10.0013s (0m 10s)  37% completed  (47% total)   ev/sec=154972
+** Event #1810944   t=4.406989019999   Elapsed: 12.0022s (0m 12s)  44% completed  (48% total)   ev/sec=133066
+** Event #2044928   t=4.978291856693   Elapsed: 14.0024s (0m 14s)  49% completed  (49% total)   ev/sec=116980
+** Event #2381824   t=5.79600831991   Elapsed: 16.106s (0m 16s)  57% completed  (51% total)   ev/sec=160148
+** Event #2730752   t=6.645   Elapsed: 18.1061s (0m 18s)  66% completed  (53% total)   ev/sec=174454
+** Event #2981376   t=7.253919253333   Elapsed: 20.1079s (0m 20s)  72% completed  (54% total)   ev/sec=125204
+** Event #3194368   t=7.771909877668   Elapsed: 22.1083s (0m 22s)  77% completed  (55% total)   ev/sec=106471
+** Event #3451136   t=8.397   Elapsed: 24.1086s (0m 24s)  83% completed  (56% total)   ev/sec=128366
+** Event #3733504   t=9.08230712859   Elapsed: 26.1098s (0m 26s)  90% completed  (58% total)   ev/sec=141102
+** Event #4012288   t=9.76   Elapsed: 28.1101s (0m 28s)  97% completed  (59% total)   ev/sec=139368
+** Event #4111256   t=10   Elapsed: 28.6277s (0m 28s)  100% completed  (60% total)   ev/sec=191197
+
+<!> Simulation time limit reached -- at t=10s, event #4111256
+
+Calling finish() at end of Run #40...
+
+Preparing for running configuration DelaySweep_sr_1, run #60...
+Scenario: $rep=3, $interval=1, $repetition=0
+Assigned runID=DelaySweep_sr_1-60-20261109-11:35:29-1771
+Setting up network "Menor"...
+Initializing...
+
+Running simulation...
+** Event #0   t=0   Elapsed: 5e-06s (0m 00s)  0% completed  (60% total)   ev/sec=0
+** Event #357632   t=0.871251709449   Elapsed: 2.00019s (0m 02s)  8% completed  (61% total)   ev/sec=178801
+** Event #614144   t=1.497   Elapsed: 4.00197s (0m 04s)  14% completed  (62% total)   ev/sec=128142
+** Event #909824   t=2.219   Elapsed: 6.0034s (0m 06s)  22% completed  (64% total)   ev/sec=147734
+** Event #1199872   t=2.925   Elapsed: 8.00486s (0m 08s)  29% completed  (65% total)   ev/sec=144918
+** Event #1545216   t=3.76592634   Elapsed: 10.0062s (0m 10s)  37% completed  (67% total)   ev/sec=172557
+** Event #1893376   t=4.612542   Elapsed: 12.0072s (0m 12s)  46% completed  (69% total)   ev/sec=173993
+** Event #2160896   t=5.26348028   Elapsed: 14.0077s (0m 14s)  52% completed  (70% total)   ev/sec=133726
+** Event #2424064   t=5.905690672258   Elapsed: 16.0084s (0m 16s)  59% completed  (71% total)   ev/sec=131537
+** Event #2766592   t=6.739811843454   Elapsed: 18.0086s (0m 18s)  67% completed  (73% total)   ev/sec=171251
+** Event #3087872   t=7.522600016908   Elapsed: 20.0088s (0m 20s)  75% completed  (75% total)   ev/sec=160623
+** Event #3366144   t=8.2   Elapsed: 22.0097s (0m 22s)  82% completed  (76% total)   ev/sec=139074
+** Event #3668736   t=8.937   Elapsed: 24.012s (0m 24s)  89% completed  (77% total)   ev/sec=151123
+** Event #3972352   t=9.677   Elapsed: 26.1083s (0m 26s)  96% completed  (79% total)   ev/sec=144836
+** Event #4105281   t=10   Elapsed: 26.8846s (0m 26s)  100% completed  (80% total)   ev/sec=171216
+
+<!> Simulation time limit reached -- at t=10s, event #4105281
+
+Calling finish() at end of Run #60...
+
+Preparing for running configuration DelaySweep_sr_1, run #80...
+Scenario: $rep=4, $interval=1, $repetition=0
+Assigned runID=DelaySweep_sr_1-80-20261109-11:35:59-1771
+Setting up network "Menor"...
+Initializing...
+
+Running simulation...
+** Event #0   t=0   Elapsed: 5e-06s (0m 00s)  0% completed  (80% total)   ev/sec=0
+** Event #374784   t=0.913   Elapsed: 2.00174s (0m 02s)  9% completed  (81% total)   ev/sec=187231
+** Event #615168   t=1.499   Elapsed: 4.00455s (0m 04s)  14% completed  (82% total)   ev/sec=120023
+** Event #868096   t=2.11343753333   Elapsed: 6.00497s (0m 06s)  21% completed  (84% total)   ev/sec=126438
+** Event #1191936   t=2.900152166666   Elapsed: 8.00544s (0m 08s)  29% completed  (85% total)   ev/sec=161882
+** Event #1487104   t=3.617   Elapsed: 10.0058s (0m 10s)  36% completed  (87% total)   ev/sec=147555
+** Event #1785856   t=4.344010410443   Elapsed: 12.0062s (0m 12s)  43% completed  (88% total)   ev/sec=149350
+** Event #2118400   t=5.154915698599   Elapsed: 14.0065s (0m 14s)  51% completed  (90% total)   ev/sec=166244
+** Event #2418176   t=5.884678809411   Elapsed: 16.0076s (0m 16s)  58% completed  (91% total)   ev/sec=149810
+** Event #2779392   t=6.765870433084   Elapsed: 18.2244s (0m 18s)  67% completed  (93% total)   ev/sec=162942
+** Event #3148032   t=7.664784328181   Elapsed: 20.2247s (0m 20s)  76% completed  (95% total)   ev/sec=184293
+** Event #3436032   t=8.366053808325   Elapsed: 22.2254s (0m 22s)  83% completed  (96% total)   ev/sec=143949
+** Event #3717888   t=9.052   Elapsed: 24.2267s (0m 24s)  90% completed  (98% total)   ev/sec=140834
+** Event #4023296   t=9.797   Elapsed: 26.2271s (0m 26s)  97% completed  (99% total)   ev/sec=152673
+** Event #4106720   t=10   Elapsed: 26.7716s (0m 26s)  100% completed  (100% total)   ev/sec=153229
+
+<!> Simulation time limit reached -- at t=10s, event #4106720
+
+Calling finish() at end of Run #80...
+
+Run statistics: total 5, successful 5
+
+End.

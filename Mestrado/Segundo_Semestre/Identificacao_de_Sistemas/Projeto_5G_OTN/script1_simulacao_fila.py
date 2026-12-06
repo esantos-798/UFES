@@ -34,6 +34,9 @@ DEPENDENCIAS:  pip install numpy matplotlib pandas
 ==============================================================================
 """
 
+import sys, os
+TS_MS = int(sys.argv[1]) if len(sys.argv) > 1 else int(os.environ.get('TS_MS', 100))   # periodo de polling [ms]
+SUF = f'_Ts{TS_MS}ms'     # sufixo dos arquivos do cenario
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -45,7 +48,7 @@ import matplotlib.pyplot as plt
 # =============================================================================
 
 # --- Tempo ---
-TS          = 0.1       # Periodo de polling da gerencia [s]
+TS          = TS_MS / 1000.0   # Periodo de polling da gerencia [s] (argumento: ms; padrao 100)
 DT          = 0.001     # Passo interno da planta [s] (mais fino que TS)
 T_TOTAL     = 300.0     # Duracao total [s]
 T_FALHA     = 150.0     # Instante da falha [s]
@@ -127,12 +130,12 @@ def simular(semente, com_falha=True):
 if __name__ == '__main__':
     df_falha = simular(SEMENTE_FALHA, com_falha=True)
     df_saudavel = simular(SEMENTE_SAUDAVEL, com_falha=False)
-    df_falha.to_csv('dados_simulacao.csv', index=False)
-    df_saudavel.to_csv('dados_saudavel.csv', index=False)
+    df_falha.to_csv(f'dados_simulacao{SUF}.csv', index=False)
+    df_saudavel.to_csv(f'dados_saudavel{SUF}.csv', index=False)
 
     t = df_falha['tempo_s'].values
     pre = t <= T_FALHA
-    print("[OK] 'dados_simulacao.csv' (com falha) e 'dados_saudavel.csv' salvos.")
+    print(f"[OK] 'dados_simulacao{SUF}.csv' (com falha) e 'dados_saudavel{SUF}.csv' salvos.")
     print(f"   Amostras: {len(df_falha)} | Ts = {TS*1000:.0f} ms | "
           f"duracao = {T_TOTAL:.0f} s | falha ({TIPO_FALHA}) em t = {T_FALHA:.0f} s")
     print(f"   Utilizacao media: normal ~ {TRAF_MEDIO/C_NORMAL:.2f} | "
@@ -166,5 +169,5 @@ if __name__ == '__main__':
     ax[0].axvspan(T_FALHA, T_TOTAL, alpha=0.05, color='red')
     ax[1].axvspan(T_FALHA, T_TOTAL, alpha=0.05, color='red')
     plt.tight_layout()
-    plt.savefig('grafico_simulacao.png', dpi=150, bbox_inches='tight')
-    print("[OK] Grafico salvo em 'grafico_simulacao.png'")
+    plt.savefig(f'grafico_simulacao{SUF}.png', dpi=150, bbox_inches='tight')
+    print(f"[OK] Grafico salvo em 'grafico_simulacao{SUF}.png'")

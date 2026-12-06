@@ -1,0 +1,14 @@
+{
+  "na": 1,
+  "nb": 1,
+  "nk": 0,
+  "theta": [
+    -0.03376205345853736,
+    0.11915047974461124
+  ],
+  "sigma2_residuo": 0.002114351634834195,
+  "n_sementes": 20,
+  "sementes": "5000-5019",
+  "metodo": "mediana das calibracoes",
+  "TS": 0.1
+}
